@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -24,6 +25,12 @@ class Settings(BaseSettings):
     greenhouse_slugs: list[str] = []
     lever_slugs: list[str] = []
     ashby_slugs: list[str] = []
+
+    llm_provider: Literal["anthropic", "ollama"] = "ollama"
+
+    ollama_model: str = "qwen3:8b"
+    ollama_base_url: str = "http://localhost:11434"
+    anthropic_model: str = "claude-haiku-5-5"
 
     master_resume_path: Path = Path("master_resume.json")
 

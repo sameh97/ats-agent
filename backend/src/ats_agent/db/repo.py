@@ -53,3 +53,25 @@ async def company_has_jobs(
             (provider, slug),
         )
         return await cur.fetchone() is not None
+
+
+async def get_job_for_scoring(pool: AsyncConnectionPool, job_id: int) -> dict | None:
+    async with pool.connection() as conn:
+        cur = await conn.execute(
+            "SELECT title, location, description FROM jobs WHERE id = %s", (job_id,)
+        )
+        row = await cur.fetchone()
+    if row is None:
+        return None
+    return {"title": row[0], "location": row[1], "description": row[2]}
+
+
+async def record_prefilter(
+    pool: AsyncConnectionPool, job_id: int, score: int, threshold: int
+) -> None:
+    status = "new" if score >= threshold else "filtered_out"
+    async with pool.connection() as conn:
+        await conn.execute(
+            "UPDATE jobs SET fit_score = %s, status = %s WHERE id = %s",
+            (score, status, job_id),
+        )

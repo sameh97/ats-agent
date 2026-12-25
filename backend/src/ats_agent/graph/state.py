@@ -10,3 +10,7 @@ class AgentState(TypedDict, total=False):
     decision: Literal["APPROVE", "REJECT"]
     fill_attempts: int
     fill_result: str
+
+    analysis: dict
+    faithfulness_report: list[str]
+    draft_attempts: int
